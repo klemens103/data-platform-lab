@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.env
+*.tfstate*
+.terraform/
+terraform.tfvars
+lakehouse/target/
+lakehouse/dbt_packages/
+lakehouse/logs/
+*.duckdb
+*.duckdb.wal
+.dagster_home/
