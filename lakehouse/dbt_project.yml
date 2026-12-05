@@ -1,0 +1,23 @@
+name: lakehouse
+version: "1.0.0"
+profile: lakehouse
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+# DuckDB runs in-memory, so every dbt command starts with an empty database.
+# Recreate views for upstream models straight from their Parquet files in ADLS,
+# so ref() works even when only part of the DAG is selected (e.g. `dbt test`).
+on-run-start:
+  - "{{ register_upstream_external_models() }}"
+
+models:
+  lakehouse:
+    silver:
+      +schema: silver               # -> DuckDB schema "silver" + lake folder silver/
+      +materialized: external       # write result as Parquet to ADLS
+    gold:
+      +schema: gold
+      +materialized: external

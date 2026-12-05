@@ -1,0 +1,15 @@
+# No secrets in here: Azure login comes from `az login` (credential_chain).
+lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ":memory:"                       # no local DB file: DuckDB lives in RAM, data lives in ADLS
+      threads: 4
+      extensions: [azure]
+      external_root: "abfss://lakehouse@{{ env_var('LAKE_STORAGE_ACCOUNT', 'stdplablake68qugw') }}.dfs.core.windows.net"
+      secrets:
+        - type: azure
+          provider: credential_chain
+          chain: "{{ env_var('AZURE_CREDENTIAL_CHAIN', 'cli') }}"
+          account_name: "{{ env_var('LAKE_STORAGE_ACCOUNT', 'stdplablake68qugw') }}"

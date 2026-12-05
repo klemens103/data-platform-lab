@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw NYC TLC data, loaded unchanged by scripts/ingest_bronze.py
+    meta:
+      # dbt-duckdb: a source can point straight at files instead of a table
+      external_location: "read_parquet('{{ target.external_root }}/bronze/nyc_taxi/{name}/**/*.parquet', hive_partitioning = true)"
+    tables:
+      - name: yellow_trips
+        description: Yellow cab trips, partitioned by year=/month=
+      - name: zones
+        description: Taxi zone lookup (LocationID -> borough/zone)
