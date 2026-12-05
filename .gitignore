@@ -10,3 +10,5 @@ lakehouse/logs/
 *.duckdb
 *.duckdb.wal
 .dagster_home/
+tfplan
+*.tfplan

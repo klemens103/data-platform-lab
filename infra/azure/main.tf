@@ -29,3 +29,14 @@ resource "azurerm_storage_data_lake_gen2_filesystem" "lakehouse" {
   name               = "lakehouse"
   storage_account_id = azurerm_storage_account.lake.id
 }
+
+# Who is running Terraform right now? (your az login user)
+data "azurerm_client_config" "current" {}
+
+# Owner can manage the storage account (control plane), but reading/writing
+# files inside it (data plane) needs its own role.
+resource "azurerm_role_assignment" "me_lake_contributor" {
+  scope                = azurerm_storage_account.lake.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
