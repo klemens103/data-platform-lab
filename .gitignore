@@ -12,3 +12,4 @@ lakehouse/logs/
 .dagster_home/
 tfplan
 *.tfplan
+lakehouse/.user.yml

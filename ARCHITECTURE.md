@@ -103,7 +103,7 @@ Es werden keine Storage Access Keys in Dateien oder Konfigurationen abgelegt.
 | 2 | Terraform: Rolle *Storage Blob Data Contributor* für eigenen User | ✅ angewendet |
 | 3 | DuckDB ↔ ADLS Verbindungstest (`scripts/test_duckdb_adls.py`) | ✅ erfolgreich |
 | 4 | Ingestion von Rohdaten nach `bronze/` (`scripts/ingest_bronze.py`, NYC Taxi) | ✅ 2024-01 geladen |
-| 5 | dbt-Projekt (silver, gold) mit dbt-duckdb | ⬜ offen |
+| 5 | dbt-Projekt (silver, gold) mit dbt-duckdb | 🟡 silver fertig (`lakehouse/`), gold offen |
 | 6 | Dagster-Assets für Ingestion + dbt | ⬜ offen |
 | 7 | Dagster auf Kubernetes (Helm), eigene Identität für ADLS | ⬜ offen |
 

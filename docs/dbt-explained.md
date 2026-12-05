@@ -101,7 +101,7 @@ user: ...
 password: ...
 ```
 
-Bei **DuckDB** gibt es keinen Server – DuckDB läuft im dbt-Prozess (wie SQLite). Die „Verbindung“ ist ein **Dateipfad** plus Azure-Login:
+Bei **DuckDB** gibt es keinen Server – DuckDB läuft im dbt-Prozess (wie SQLite). Die „Verbindung“ ist ein **Pfad** – in diesem Repo `:memory:`, also gar keine Datei – plus Azure-Login:
 
 ```yaml
 lakehouse:
@@ -109,7 +109,7 @@ lakehouse:
   outputs:
     dev:
       type: duckdb
-      path: lakehouse.duckdb          # lokale Arbeitsdatei, nur Metadaten, wegwerfbar
+      path: ":memory:"                # keine lokale DB-Datei: DuckDB im RAM, Daten in ADLS
       extensions: [azure]             # damit DuckDB abfss:// kann
       secrets:
         - type: azure
@@ -131,8 +131,8 @@ Dein Mac / später K8s-Pod                    Azure
 ┌─────────────────────────────┐
 │ dbt (Python)                 │
 │  └─ DuckDB (im Prozess)      │  ── liest bronze/ ───────▶  ┐
-│      └─ lakehouse.duckdb     │                              │ Parquet
-│         (nur Metadaten)      │  ── schreibt silver/gold ──▶ │ in ADLS
+│      (in-memory, keine Datei)│                              │ Parquet
+│                              │  ── schreibt silver/gold ──▶ │ in ADLS
 └─────────────────────────────┘                              ┘
 ```
 
@@ -140,8 +140,22 @@ Dein Mac / später K8s-Pod                    Azure
 |---|---|---|
 | Wo wird gerechnet? | auf dem DB-Server | im dbt-Prozess (Mac / K8s-Pod) |
 | Wo liegen die Daten? | in der Datenbank | Parquet-Dateien in Azure Storage |
-| „Verbindung“ | Host, User, Passwort | Dateipfad + Azure-Login |
+| „Verbindung“ | Host, User, Passwort | `:memory:` + Azure-Login |
 | Kosten im Leerlauf | Server läuft | 0 € – nur Speicher |
+
+### Warum `:memory:` und der `on-run-start`-Hook
+
+dbt arbeitet mit **Relations** (Views/Tabellen mit Namen). Nach dem Bau von `silver.trips` legt dbt-duckdb neben der Parquet-Datei eine View `silver.trips` an, die auf die Datei zeigt. `dbt test`, `{{ ref('trips') }}` und Teil-Läufe (`--select gold`) brauchen diese View.
+
+Mit `:memory:` ist die DuckDB nach jedem dbt-Befehl leer. Deshalb baut ein Hook am Anfang jedes Laufs die Views der vorgelagerten Modelle direkt aus den Parquet-Dateien im Lake neu auf:
+
+```yaml
+# dbt_project.yml
+on-run-start:
+  - "{{ register_upstream_external_models() }}"
+```
+
+Ergebnis: kein lokaler Zustand, der Lake ist die einzige Quelle der Wahrheit – genau das, was später in Kubernetes-Pods (bei jedem Run frisch) gebraucht wird.
 
 ## dbt aus Python aufrufen
 
