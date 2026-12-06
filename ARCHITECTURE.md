@@ -35,6 +35,7 @@ Lake-URL: `abfss://lakehouse@stdplablake68qugw.dfs.core.windows.net/`
 ## Weitere Doku
 
 - [docs/dbt-explained.md](docs/dbt-explained.md) – wie dbt funktioniert und warum es Python braucht
+- [docs/dbt-run-internals.md](docs/dbt-run-internals.md) – `dbt run` Schritt für Schritt: Hook, Macros, Account-Name, Pfade (mit Dateien/Zeilen)
 - [docs/duckdb-tables-and-ducklake.md](docs/duckdb-tables-and-ducklake.md) – Parquet vs. `.duckdb`-Datei vs. DuckLake, Concurrency mit mehreren Pods
 - [docs/cli-cheatsheet.md](docs/cli-cheatsheet.md) – häufige Befehle (shell, git, terraform, az, dbt) mit Argumenten
 
@@ -103,7 +104,7 @@ Es werden keine Storage Access Keys in Dateien oder Konfigurationen abgelegt.
 | 2 | Terraform: Rolle *Storage Blob Data Contributor* für eigenen User | ✅ angewendet |
 | 3 | DuckDB ↔ ADLS Verbindungstest (`scripts/test_duckdb_adls.py`) | ✅ erfolgreich |
 | 4 | Ingestion von Rohdaten nach `bronze/` (`scripts/ingest_bronze.py`, NYC Taxi) | ✅ 2024-01 geladen |
-| 5 | dbt-Projekt (silver, gold) mit dbt-duckdb | 🟡 silver fertig (`lakehouse/`), gold offen |
+| 5 | dbt-Projekt (silver, gold) mit dbt-duckdb | ✅ silver + gold (`lakehouse/`), Pipeline: `make all` |
 | 6 | Dagster-Assets für Ingestion + dbt | ⬜ offen |
 | 7 | Dagster auf Kubernetes (Helm), eigene Identität für ADLS | ⬜ offen |
 
