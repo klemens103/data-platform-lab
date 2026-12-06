@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: daily_revenue_by_borough
+    description: Trips and revenue per day and pickup borough (from silver.trips + silver.zones)
+    columns:
+      - name: trip_date
+        data_tests: [not_null]
+      - name: borough
+        data_tests: [not_null]
+      - name: trips
+        data_tests: [not_null]
