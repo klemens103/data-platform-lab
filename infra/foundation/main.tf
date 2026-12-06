@@ -22,12 +22,21 @@ resource "azurerm_storage_account" "lake" {
 
   min_tls_version                 = "TLS1_2"
   allow_nested_items_to_be_public = false
+
+  # The lake holds all data. `terraform destroy` here must fail instead of deleting it.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # In ADLS Gen2 a container is called a "filesystem".
 resource "azurerm_storage_data_lake_gen2_filesystem" "lakehouse" {
   name               = "lakehouse"
   storage_account_id = azurerm_storage_account.lake.id
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # Who is running Terraform right now? (your az login user)
