@@ -18,7 +18,7 @@ class YellowTripsConfig(dg.Config):
 
 
 @dg.asset(
-    key=["raw", "yellow_trips"],
+    key=["bronze", "yellow_trips"],
     group_name="bronze",
     kinds={"python", "duckdb", "azure"},
     description="Yellow cab trips from NYC TLC, raw, partitioned by year=/month= in ADLS.",

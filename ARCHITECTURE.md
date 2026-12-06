@@ -43,7 +43,7 @@ Lake-URL: `abfss://lakehouse@stdplablake68qugw.dfs.core.windows.net/`
 
 | Schicht | Werkzeug | Aufgabe | Ort im Repo |
 |---|---|---|---|
-| Infrastruktur | Terraform (`azurerm`, `random`) | Resource Group, Storage Account, Container, Berechtigungen | `infra/azure/` |
+| Infrastruktur | Terraform (`azurerm`, `random`) | Stacks nach Lebensdauer: `foundation` (Lake, Rolle, Budget – dauerhaft, `prevent_destroy`), `aks` (Cluster – rauf/runter), siehe `infra/README.md` | `infra/foundation/`, `infra/aks/` |
 | Speicher | Azure Data Lake Storage Gen2 | Parquet-Dateien in bronze / silver / gold | (Azure) |
 | Compute / SQL | DuckDB (`azure`-Extension) | Liest und schreibt Parquet direkt auf ADLS, läuft im Prozess, kein Server | – |
 | Transformation | dbt-core + dbt-duckdb | SQL-Modelle bronze → silver → gold, Tests, Lineage | `lakehouse/` |
@@ -86,7 +86,7 @@ Es werden keine Storage Access Keys in Dateien oder Konfigurationen abgelegt.
 
 ## Terraform
 
-- **State:** lokal in `infra/azure/terraform.tfstate` (kein Backend konfiguriert). Enthält Secrets wie Access Keys und wird **nicht** committet. Später möglich: `azurerm`-Remote-Backend.
+- **State:** lokal in `infra/foundation/terraform.tfstate` (kein Backend konfiguriert). Enthält Secrets wie Access Keys und wird **nicht** committet. Später möglich: `azurerm`-Remote-Backend.
 - **Eindeutige Namen:** `random_string.suffix` hängt 6 Zeichen an den Storage-Account-Namen an (der muss global in Azure eindeutig sein).
 - **Outputs:** `storage_account_name`, `container_name`, `lake_url`.
 

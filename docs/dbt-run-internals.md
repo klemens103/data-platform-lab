@@ -188,7 +188,7 @@ It runs the SQL itself via `{% call statement(...) %}` and **returns an empty st
 
 ### Origin
 
-1. **Terraform** generated it – `infra/azure/main.tf`: `name = "stdplablake${random_string.suffix.result}"`; `random_string.suffix` produced `68qugw`. Stored in `infra/azure/terraform.tfstate`, shown by `terraform output storage_account_name`.
+1. **Terraform** generated it – `infra/foundation/main.tf`: `name = "stdplablake${random_string.suffix.result}"`; `random_string.suffix` produced `68qugw`. Stored in `infra/foundation/terraform.tfstate`, shown by `terraform output storage_account_name`.
 2. It was **copied by hand** as the default into `lakehouse/profiles.yml`. **dbt does not read Terraform.** If the storage account is recreated, update the default or set the env var.
 
 ### Resolution at runtime

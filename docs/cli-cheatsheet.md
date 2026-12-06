@@ -19,7 +19,7 @@ Placeholders used below:
 | `pwd` | Print the current directory – check this before running Terraform |
 | `ls -la` | List all files incl. hidden ones (`.terraform`, `.gitignore`), with details |
 | `ll` | Shortcut for `ls -l` (if aliased in your shell) |
-| `cd infra/azure` | Go into a folder (relative to where you are) |
+| `cd infra/foundation` | Go into a folder (relative to where you are) |
 | `cd ..` | One folder up |
 | `cd ../..` | Two folders up |
 | `cd ~/Documents/data-platform-lab` | Absolute path – works from anywhere |
@@ -44,7 +44,7 @@ Placeholders used below:
 | `git init` | Turn the current folder into a git repository (once) |
 | `git status` | What changed, what's staged, what's untracked – run it before every commit |
 | `git add .` | Stage **all** changes in the current folder and below (respects `.gitignore`) |
-| `git add <path>` | Stage only specific files/folders, e.g. `git add infra/azure` |
+| `git add <path>` | Stage only specific files/folders, e.g. `git add infra/foundation` |
 | `git commit -m "message"` | Save staged changes as a commit |
 | `git log` | Commit history (`q` to quit) |
 | `git log --oneline` | Compact history, one line per commit |
@@ -73,7 +73,7 @@ git commit -m "Describe what changed"
 
 ## Terraform
 
-Run **in the folder that contains the `.tf` files** (`infra/azure`). Elsewhere, `validate` misleadingly says "Success" (empty config), while `plan`/`apply` fail with "No configuration files".
+Run **in the folder that contains the `.tf` files** (`infra/foundation`). Elsewhere, `validate` misleadingly says "Success" (empty config), while `plan`/`apply` fail with "No configuration files".
 
 | Command | What it does |
 |---|---|
@@ -91,7 +91,7 @@ Run **in the folder that contains the `.tf` files** (`infra/azure`). Elsewhere, 
 Typical flow:
 
 ```bash
-cd ~/Documents/data-platform-lab/infra/azure
+cd ~/Documents/data-platform-lab/infra/foundation
 terraform fmt
 terraform validate
 terraform plan          # read the + / ~ / -/+ / - carefully
@@ -103,7 +103,7 @@ Useful flags:
 
 ```bash
 terraform plan -out=tfplan && terraform apply tfplan   # apply exactly what you reviewed
-terraform -chdir=infra/azure plan                     # run from another folder
+terraform -chdir=infra/foundation plan                     # run from another folder
 terraform plan -destroy                               # preview a destroy
 ```
 
@@ -194,7 +194,7 @@ export AZURE_STORAGE_AUTH_MODE=login
 az storage fs file list -f lakehouse -o table
 
 # or take it from Terraform
-export AZURE_STORAGE_ACCOUNT=$(terraform -chdir=infra/azure output -raw storage_account_name)
+export AZURE_STORAGE_ACCOUNT=$(terraform -chdir=infra/foundation output -raw storage_account_name)
 ```
 
 **Mistakes seen:**
