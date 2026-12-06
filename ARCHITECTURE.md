@@ -105,7 +105,7 @@ Es werden keine Storage Access Keys in Dateien oder Konfigurationen abgelegt.
 | 3 | DuckDB ↔ ADLS Verbindungstest (`scripts/test_duckdb_adls.py`) | ✅ erfolgreich |
 | 4 | Ingestion von Rohdaten nach `bronze/` (`scripts/ingest_bronze.py`, NYC Taxi) | ✅ 2024-01 geladen |
 | 5 | dbt-Projekt (silver, gold) mit dbt-duckdb | ✅ silver + gold (`lakehouse/`), Pipeline: `make all` |
-| 6 | Dagster-Assets für Ingestion + dbt | ⬜ offen |
+| 6 | Dagster-Assets für Ingestion + dbt (`dagster/orchestration/`), Lineage bronze → silver → gold | ✅ lokal |
 | 7 | Dagster auf Kubernetes (Helm), eigene Identität für ADLS | ⬜ offen |
 
 ## Offene Entscheidungen
