@@ -1,0 +1,17 @@
+.git
+.venv
+**/__pycache__
+.dagster_home
+infra
+docs
+scripts
+*.md
+**/.terraform
+**/*.tfstate*
+**/terraform.tfvars
+lakehouse/target
+lakehouse/logs
+lakehouse/dbt_packages
+lakehouse/.user.yml
+*.duckdb
+.env

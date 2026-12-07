@@ -37,6 +37,7 @@ Lake-URL: `abfss://lakehouse@stdplablake68qugw.dfs.core.windows.net/`
 - [docs/dbt-explained.md](docs/dbt-explained.md) – wie dbt funktioniert und warum es Python braucht
 - [docs/dbt-run-internals.md](docs/dbt-run-internals.md) – `dbt run` Schritt für Schritt: Hook, Macros, Account-Name, Pfade (mit Dateien/Zeilen)
 - [docs/duckdb-tables-and-ducklake.md](docs/duckdb-tables-and-ducklake.md) – Parquet vs. `.duckdb`-Datei vs. DuckLake, Concurrency mit mehreren Pods
+- [docs/workload-identity.md](docs/workload-identity.md) – wie Dagster-Pods per Managed Identity + Federated Credential ohne Secret auf den Lake zugreifen
 - [docs/cli-cheatsheet.md](docs/cli-cheatsheet.md) – häufige Befehle (shell, git, terraform, az, dbt) mit Argumenten
 
 ## Komponenten
@@ -48,7 +49,7 @@ Lake-URL: `abfss://lakehouse@stdplablake68qugw.dfs.core.windows.net/`
 | Compute / SQL | DuckDB (`azure`-Extension) | Liest und schreibt Parquet direkt auf ADLS, läuft im Prozess, kein Server | – |
 | Transformation | dbt-core + dbt-duckdb | SQL-Modelle bronze → silver → gold, Tests, Lineage | `lakehouse/` |
 | Orchestrierung | Dagster (+ dagster-dbt) | Ingestion und dbt-Modelle als Assets, Zeitpläne, UI | `dagster/orchestration/` |
-| Laufzeit | Kubernetes + Dagster Helm Chart | Betreibt Webserver, Daemon und Run-Pods, PostgreSQL für Metadaten | (geplant) |
+| Laufzeit | AKS + offizieller Dagster Helm Chart | Webserver, Daemon (offizielles Image), User-Code + Run-Pods (eigenes Image), PostgreSQL für Metadaten | `Dockerfile`, `deploy/`, `infra/aks/` |
 
 ## Datenfluss (Medallion)
 
@@ -80,7 +81,7 @@ Owner auf der Subscription gibt **keinen** Datenzugriff mit dem Azure-AD-Login. 
 |---|---|---|
 | Terraform (lokal) | dein User | `az login` → Azure-CLI-Token |
 | DuckDB / dbt (lokal) | dein User | `azure`-Extension mit `credential_chain` → `az login` |
-| Dagster (Kubernetes) | eigene Identität (Service Principal) | geplant: eigene Rollenzuweisung per Terraform |
+| Dagster (AKS) | Managed Identity `id-dplab-dagster` über **Workload Identity** (ServiceAccount `dagster/dagster-user`) | `credential_chain` mit `CHAIN 'workload_identity'`, Rolle per Terraform in `infra/aks` – kein Secret |
 
 Es werden keine Storage Access Keys in Dateien oder Konfigurationen abgelegt.
 
@@ -106,10 +107,10 @@ Es werden keine Storage Access Keys in Dateien oder Konfigurationen abgelegt.
 | 4 | Ingestion von Rohdaten nach `bronze/` (`scripts/ingest_bronze.py`, NYC Taxi) | ✅ 2024-01 geladen |
 | 5 | dbt-Projekt (silver, gold) mit dbt-duckdb | ✅ silver + gold (`lakehouse/`), Pipeline: `make all` |
 | 6 | Dagster-Assets für Ingestion + dbt (`dagster/orchestration/`), Lineage bronze → silver → gold | ✅ lokal |
-| 7 | Dagster auf Kubernetes (Helm), eigene Identität für ADLS | ⬜ offen |
+| 7 | Dagster auf Kubernetes (Helm), eigene Identität für ADLS (`infra/aks`, `Dockerfile`, `deploy/`) | 🟡 gebaut, noch nicht deployed – siehe `deploy/README.md` |
 
 ## Offene Entscheidungen
 
-- **Kubernetes-Ziel:** lokal (minikube) oder Azure Kubernetes Service (AKS, kostet laufend).
+- ~~Kubernetes-Ziel~~ → AKS (Free Tier, 1× D2as_v4), entschieden.
 - ~~Datenquelle für bronze~~ → NYC Taxi (TLC), entschieden.
 - **Terraform-State:** lokal lassen oder Remote-Backend in Azure.

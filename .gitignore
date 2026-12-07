@@ -13,3 +13,4 @@ lakehouse/logs/
 tfplan
 *.tfplan
 lakehouse/.user.yml
+deploy/helm/*/charts/*.tgz

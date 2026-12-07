@@ -1,0 +1,6 @@
+dependencies:
+- name: dagster
+  repository: https://dagster-io.github.io/helm
+  version: 1.13.32
+digest: sha256:029d4b9ba11b01a8172eab1bfabbe553453e2f054ddabf26bffaf2e6a75e460e
+generated: "2026-12-06T18:23:14.314282+01:00"

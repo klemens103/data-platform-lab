@@ -1,0 +1,13 @@
+apiVersion: v2
+name: data-platform-lab
+description: Dagster on AKS for the data-platform-lab lakehouse (umbrella chart around the official Dagster chart)
+type: application
+version: 0.1.0            # version of THIS chart - bump when templates/values change
+appVersion: "1.13.32"     # Dagster version (must match uv.lock and the dependency below)
+
+dependencies:
+  # The official Dagster chart: webserver, daemon, postgres, user code deployment, run launcher.
+  # Its values are configured under the key `dagster:` in values.yaml.
+  - name: dagster
+    version: 1.13.32
+    repository: https://dagster-io.github.io/helm
