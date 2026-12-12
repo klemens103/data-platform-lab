@@ -10,13 +10,16 @@ Asset keys (dagster-dbt defaults):
   model daily_revenue_by_borough      -> gold/daily_revenue_by_borough
 """
 
+import os
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
 import dagster as dg
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
 
-DBT_PROJECT_DIR = Path(__file__).resolve().parents[2] / "lakehouse"
+# Repo layout: <root>/dagster/orchestration/dbt_assets.py -> <root>/lakehouse.
+# Overridable for other layouts (e.g. in a container).
+DBT_PROJECT_DIR = Path(os.getenv("DBT_PROJECT_DIR", Path(__file__).resolve().parents[2] / "lakehouse"))
 
 lakehouse_project = DbtProject(
     project_dir=DBT_PROJECT_DIR,

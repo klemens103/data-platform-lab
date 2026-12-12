@@ -1,0 +1,82 @@
+# ---------------------------------------------------------------------------------------------
+# Our own settings (used by templates/ in this chart)
+# ---------------------------------------------------------------------------------------------
+
+workloadIdentity:
+  # Client ID of the managed identity id-dplab-dagster
+  #   --set workloadIdentity.clientId=$(terraform -chdir=infra/aks output -raw dagster_identity_client_id)
+  clientId: ""
+
+serviceAccount:
+  # Must equal the `subject` of the federated credential in infra/aks (system:serviceaccount:dagster:dagster-user)
+  # and dagster.dagster-user-deployments.serviceAccount.name below.
+  name: dagster-user
+
+lake:
+  storageAccount: stdplablake68qugw
+
+# ---------------------------------------------------------------------------------------------
+# Values for the official Dagster chart (dependency in Chart.yaml) - everything below `dagster:`
+# is passed to that subchart.
+# ---------------------------------------------------------------------------------------------
+dagster:
+  dagsterWebserver:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { memory: 768Mi }
+
+  dagsterDaemon:
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { memory: 768Mi }
+
+  dagster-user-deployments:
+    enabled: true
+    enableSubchart: true
+
+    # The ServiceAccount is created by OUR templates/serviceaccount.yaml (with the Workload
+    # Identity annotation). The Dagster chart only references it (+ binds its RBAC role to it).
+    serviceAccount:
+      create: false
+      name: dagster-user
+
+    deployments:
+      - name: data-platform-lab
+        image:
+          repository: ghcr.io/klemens103/data-platform-lab
+          # set per deployment: --set dagster.dagster-user-deployments.deployments[0].image.tag=<git-sha>
+          tag: dev
+          pullPolicy: IfNotPresent
+        dagsterApiGrpcArgs: ["-m", "orchestration.definitions"]
+        port: 3030
+
+        # Copy env, labels, ServiceAccount and resources into every run pod
+        includeConfigInLaunchedRuns:
+          enabled: true
+
+        # AKS Workload Identity webhook injects AZURE_CLIENT_ID / TENANT_ID / FEDERATED_TOKEN_FILE
+        labels:
+          azure.workload.identity/use: "true"
+
+        # Settings for profiles.yml + orchestration/lake.py come from our ConfigMap (templates/)
+        envConfigMaps:
+          - name: data-platform-lab-env
+
+        # Also applies to run pods (dbt/DuckDB in memory)
+        resources:
+          requests: { cpu: 250m, memory: 512Mi }
+          limits: { memory: 3Gi }
+
+  runLauncher:
+    type: K8sRunLauncher
+    config:
+      k8sRunLauncher:
+        imagePullPolicy: IfNotPresent
+
+  postgresql:
+    enabled: true
+    persistence:
+      size: 4Gi
+    resources:
+      requests: { cpu: 100m, memory: 128Mi }

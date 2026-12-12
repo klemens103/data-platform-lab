@@ -1,0 +1,11 @@
+# Environment for user code + run pods (referenced via envConfigMaps in values.yaml).
+# Same variables as locally - only the values differ (locally unset -> 'cli' / default account).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: data-platform-lab-env
+  labels:
+    {{- include "dpl.labels" . | nindent 4 }}
+data:
+  AZURE_CREDENTIAL_CHAIN: workload_identity
+  LAKE_STORAGE_ACCOUNT: {{ .Values.lake.storageAccount | quote }}

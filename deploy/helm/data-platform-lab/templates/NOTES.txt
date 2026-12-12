@@ -1,0 +1,12 @@
+Dagster is deploying into namespace {{ .Release.Namespace }}.
+
+  kubectl get pods -n {{ .Release.Namespace }} -w
+
+Open the UI:
+
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ .Release.Name }}-dagster-webserver 3000:80
+  -> http://localhost:3000
+
+{{- $img := (index .Values.dagster "dagster-user-deployments" "deployments" 0).image }}
+User code image: {{ $img.repository }}:{{ $img.tag }}
+Workload Identity client ID: {{ .Values.workloadIdentity.clientId }}
