@@ -38,6 +38,9 @@ Lake-URL: `abfss://lakehouse@stdplablake68qugw.dfs.core.windows.net/`
 - [docs/dbt-run-internals.md](docs/dbt-run-internals.md) – `dbt run` Schritt für Schritt: Hook, Macros, Account-Name, Pfade (mit Dateien/Zeilen)
 - [docs/duckdb-tables-and-ducklake.md](docs/duckdb-tables-and-ducklake.md) – Parquet vs. `.duckdb`-Datei vs. DuckLake, Concurrency mit mehreren Pods
 - [docs/workload-identity.md](docs/workload-identity.md) – wie Dagster-Pods per Managed Identity + Federated Credential ohne Secret auf den Lake zugreifen
+- [docs/rebuild-from-zero.md](docs/rebuild-from-zero.md) – AKS abreißen und Dagster neu aufbauen, jeder Befehl erklärt
+- [docs/helm-explained.md](docs/helm-explained.md) – was Helm tut, Chart-Dateien, Herkunft der values-Schlüssel, erzeugte Kubernetes-Objekte
+- [docs/helm-template-resolution.md](docs/helm-template-resolution.md) – `helm template` Schritt für Schritt: Values-Merge, Helper (`_helpers.tpl`), Auflösungsreihenfolge (am Beispiel-Chart `hello`)
 - [docs/cli-cheatsheet.md](docs/cli-cheatsheet.md) – häufige Befehle (shell, git, terraform, az, dbt) mit Argumenten
 
 ## Komponenten
