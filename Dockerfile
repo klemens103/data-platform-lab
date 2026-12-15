@@ -26,6 +26,7 @@ COPY lakehouse/ lakehouse/
 RUN uv sync --frozen --no-dev \
  && chown -R dagster:dagster /app
 
+RUN mkdir -p /opt/dagster/dagster_home && chown -R dagster:dagster /opt/dagster
 USER dagster
 
 # 3. dbt manifest baked into the image (production has no `dagster dev` -> no prepare_if_dev)
