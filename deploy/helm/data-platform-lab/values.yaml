@@ -46,7 +46,7 @@ dagster:
         image:
           repository: ghcr.io/klemens103/data-platform-lab
           # set per deployment: --set dagster.dagster-user-deployments.deployments[0].image.tag=<git-sha>
-          tag: dev
+          tag: dev-20261215-014006
           pullPolicy: IfNotPresent
         dagsterApiGrpcArgs: ["-m", "orchestration.definitions"]
         port: 3030
@@ -65,7 +65,7 @@ dagster:
 
         # Also applies to run pods (dbt/DuckDB in memory)
         resources:
-          requests: { cpu: 250m, memory: 512Mi }
+          requests: { cpu: 100m, memory: 512Mi }
           limits: { memory: 3Gi }
 
   runLauncher:
