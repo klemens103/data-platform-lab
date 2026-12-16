@@ -11,7 +11,7 @@ on:
       - .python-version
       - dagster/**
       - lakehouse/**
-      - .github/workflows/build_image.yaml
+      - .github/workflows/build_image.yml
   workflow_dispatch:
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
 
       - name: Compute tag
         id: tag
-        run: echo "sha='dev-'$(date +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
+        run: echo "sha=dev-$(date +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
 
       - uses: docker/build-push-action@v6
         with:
