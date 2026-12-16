@@ -8,7 +8,7 @@ assets to the dbt models downstream in the lineage graph.
 
 import dagster as dg
 
-from .lake import LAKE_ROOT, connect
+from .lake import LAKE_ROOT, connect 
 
 SOURCE = "https://d37ci6vzurychx.cloudfront.net"
 
